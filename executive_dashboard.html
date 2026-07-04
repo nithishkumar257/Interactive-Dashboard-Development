@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Meridian Retail Group — Executive Performance Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0A0E17;
+    --panel:#121927;
+    --panel-2:#0E1420;
+    --border:#232C40;
+    --border-soft:#1A2233;
+    --gold:#C9A24B;
+    --gold-dim:#8A7239;
+    --teal:#3FBF9F;
+    --rose:#E2637A;
+    --text:#EDF0F5;
+    --muted:#8993A8;
+    --muted-2:#5D6785;
+    --radius:10px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, rgba(201,162,75,0.06), transparent 40%),
+      radial-gradient(circle at 85% 10%, rgba(63,191,159,0.05), transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding:28px 32px 60px;
+  }
+  .wrap{max-width:1400px; margin:0 auto;}
+
+  /* ---------- HEADER ---------- */
+  header{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    border-bottom:1px solid var(--border);
+    padding-bottom:18px; margin-bottom:22px; flex-wrap:wrap; gap:16px;
+  }
+  .brand-block{display:flex; align-items:center; gap:14px;}
+  .mark{
+    width:40px; height:40px; border:1.5px solid var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk'; font-weight:700; font-size:16px; color:var(--gold);
+    border-radius:4px; letter-spacing:0.5px;
+  }
+  .brand-text .name{
+    font-family:'Space Grotesk'; font-weight:600; font-size:19px; letter-spacing:0.2px;
+  }
+  .brand-text .sub{
+    font-size:11.5px; color:var(--muted); letter-spacing:1.4px; text-transform:uppercase; margin-top:2px;
+  }
+  .header-right{display:flex; align-items:center; gap:22px; flex-wrap:wrap;}
+  .ticker{
+    display:flex; gap:18px; font-family:'IBM Plex Mono'; font-size:12px; color:var(--muted);
+    border-left:1px solid var(--border); padding-left:18px;
+  }
+  .ticker span b{color:var(--teal); font-weight:600;}
+  .ticker span.neg b{color:var(--rose);}
+  .refresh{font-size:11px; color:var(--muted-2); font-family:'IBM Plex Mono';}
+
+  /* ---------- FILTER BAR ---------- */
+  .filterbar{
+    display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    margin-bottom:24px; padding:12px 16px;
+    background:var(--panel-2); border:1px solid var(--border-soft); border-radius:var(--radius);
+  }
+  .filterbar .flabel{font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--muted-2); margin-right:4px;}
+  .chip{
+    padding:6px 13px; border-radius:20px; border:1px solid var(--border);
+    font-size:12.5px; color:var(--muted); cursor:pointer; background:transparent;
+    transition:all .15s ease; font-family:'Inter'; white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--gold-dim); color:var(--text);}
+  .chip.active{background:rgba(201,162,75,0.12); border-color:var(--gold); color:var(--gold);}
+  .filter-group{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  .divider-v{width:1px; height:20px; background:var(--border); margin:0 6px;}
+
+  /* ---------- KPI ROW ---------- */
+  .kpi-row{
+    display:grid; grid-template-columns:repeat(6, 1fr); gap:14px; margin-bottom:24px;
+  }
+  .kpi-card{
+    background:var(--panel); border:1px solid var(--border-soft); border-radius:var(--radius);
+    padding:16px 16px 14px; position:relative; overflow:hidden;
+  }
+  .kpi-card::before{
+    content:""; position:absolute; top:0; left:0; width:100%; height:2px;
+    background:linear-gradient(90deg, var(--gold), transparent);
+  }
+  .kpi-label{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px;}
+  .kpi-value{font-family:'IBM Plex Mono'; font-size:24px; font-weight:600; letter-spacing:-0.5px; font-variant-numeric:tabular-nums;}
+  .kpi-delta{font-family:'IBM Plex Mono'; font-size:12px; margin-top:8px; display:flex; align-items:center; gap:5px;}
+  .kpi-delta.pos{color:var(--teal);}
+  .kpi-delta.neg{color:var(--rose);}
+  .kpi-spark{width:100%; height:28px; margin-top:8px;}
+
+  /* ---------- GRID ---------- */
+  .main-grid{display:grid; grid-template-columns:2.1fr 1fr; gap:16px; margin-bottom:16px;}
+  .col{display:flex; flex-direction:column; gap:16px;}
+  .panel{
+    background:var(--panel); border:1px solid var(--border-soft); border-radius:var(--radius);
+    padding:18px 20px;
+  }
+  .panel-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+  .panel-title{font-family:'Space Grotesk'; font-size:14.5px; font-weight:600;}
+  .panel-title .n{color:var(--gold); font-family:'IBM Plex Mono'; font-size:12px; margin-right:8px;}
+  .panel-note{font-size:11px; color:var(--muted-2);}
+  canvas{max-width:100%;}
+
+  .bottom-grid{display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:16px;}
+
+  /* region bars (custom, not chartjs) */
+  .region-list{display:flex; flex-direction:column; gap:12px;}
+  .region-row{display:grid; grid-template-columns:110px 1fr 70px; align-items:center; gap:10px;}
+  .region-name{font-size:12.5px; color:var(--text);}
+  .region-bar-track{height:8px; background:var(--panel-2); border-radius:4px; overflow:hidden; border:1px solid var(--border-soft);}
+  .region-bar-fill{height:100%; background:linear-gradient(90deg, var(--gold-dim), var(--gold));}
+  .region-val{font-family:'IBM Plex Mono'; font-size:12px; text-align:right; color:var(--muted);}
+
+  /* target gauge */
+  .gauge-wrap{display:flex; flex-direction:column; align-items:center; padding-top:6px;}
+  .gauge-value{font-family:'IBM Plex Mono'; font-size:28px; font-weight:600; margin-top:-58px; color:var(--gold);}
+  .gauge-label{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px;}
+
+  /* alerts / insights */
+  .insight-list{display:flex; flex-direction:column; gap:11px;}
+  .insight{display:flex; gap:10px; align-items:flex-start; font-size:12.5px; line-height:1.5;}
+  .insight .dot{width:6px; height:6px; border-radius:50%; margin-top:6px; flex-shrink:0;}
+  .dot.gold{background:var(--gold);}
+  .dot.teal{background:var(--teal);}
+  .dot.rose{background:var(--rose);}
+  .insight b{color:var(--text); font-weight:600;}
+  .insight span{color:var(--muted);}
+
+  /* category table */
+  table{width:100%; border-collapse:collapse; font-size:12.5px;}
+  th{
+    text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:1px;
+    color:var(--muted-2); font-weight:500; padding:0 8px 10px; border-bottom:1px solid var(--border);
+  }
+  td{padding:9px 8px; border-bottom:1px solid var(--border-soft); font-family:'IBM Plex Mono'; font-size:12px;}
+  td.cat-name{font-family:'Inter'; font-size:12.5px;}
+  td.up{color:var(--teal);}
+  td.down{color:var(--rose);}
+
+  footer{
+    margin-top:28px; padding-top:16px; border-top:1px solid var(--border);
+    font-size:11px; color:var(--muted-2); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  }
+
+  @media (max-width:1100px){
+    .kpi-row{grid-template-columns:repeat(3,1fr);}
+    .main-grid{grid-template-columns:1fr;}
+    .bottom-grid{grid-template-columns:1fr;}
+  }
+  @media (max-width:600px){
+    .kpi-row{grid-template-columns:repeat(2,1fr);}
+    body{padding:18px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand-block">
+      <div class="mark">MR</div>
+      <div class="brand-text">
+        <div class="name">Meridian Retail Group</div>
+        <div class="sub">Executive Performance Dashboard</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="ticker">
+        <span>REVENUE YTD <b>$482.6M</b></span>
+        <span>GROSS MARGIN <b>41.2%</b></span>
+        <span class="neg">RETURN RATE <b>6.8%</b></span>
+      </div>
+      <div class="refresh">LAST REFRESH: 03 JUL 2026, 06:00 UTC · SAMPLE DATA</div>
+    </div>
+  </header>
+
+  <div class="filterbar">
+    <span class="flabel">Period</span>
+    <div class="filter-group" id="periodFilters">
+      <button class="chip" data-period="6">Last 6 Mo</button>
+      <button class="chip active" data-period="12">Last 12 Mo</button>
+      <button class="chip" data-period="24">Last 24 Mo</button>
+    </div>
+    <div class="divider-v"></div>
+    <span class="flabel">Region</span>
+    <div class="filter-group" id="regionFilters">
+      <button class="chip active" data-region="all">All Regions</button>
+      <button class="chip" data-region="NA">North America</button>
+      <button class="chip" data-region="EU">Europe</button>
+      <button class="chip" data-region="APAC">APAC</button>
+      <button class="chip" data-region="LATAM">LATAM</button>
+    </div>
+  </div>
+
+  <div class="kpi-row" id="kpiRow"></div>
+
+  <div class="main-grid">
+    <div class="col">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="n">01</span>Revenue &amp; Profit Trend</div>
+          <div class="panel-note">Monthly, USD Millions</div>
+        </div>
+        <canvas id="trendChart" height="90"></canvas>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="n">02</span>Regional Revenue Contribution</div>
+          <div class="panel-note">% of total, current period</div>
+        </div>
+        <div class="region-list" id="regionList"></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="n">03</span>Annual Target Achievement</div>
+        </div>
+        <div class="gauge-wrap">
+          <canvas id="gaugeChart" width="220" height="130"></canvas>
+          <div class="gauge-value">87.4%</div>
+          <div class="gauge-label">of FY2026 Revenue Target</div>
+        </div>
+      </div>
+      <div class="panel" style="flex:1;">
+        <div class="panel-head">
+          <div class="panel-title"><span class="n">04</span>Executive Alerts</div>
+        </div>
+        <div class="insight-list">
+          <div class="insight"><div class="dot rose"></div><span><b>APAC conversion rate</b> down 1.4 pts MoM — flagged for regional review.</span></div>
+          <div class="insight"><div class="dot gold"></div><span><b>Inventory turnover</b> in Apparel below target for 2 consecutive quarters.</span></div>
+          <div class="insight"><div class="dot teal"></div><span><b>Customer retention</b> up 3.1 pts YoY following loyalty program relaunch.</span></div>
+          <div class="insight"><div class="dot rose"></div><span><b>LATAM logistics cost</b> ratio trending above 9% threshold.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title"><span class="n">05</span>Category Performance</div>
+      </div>
+      <table>
+        <thead><tr><th>Category</th><th>Revenue ($M)</th><th>Growth</th><th>Margin</th></tr></thead>
+        <tbody id="categoryTable"></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title"><span class="n">06</span>Order Volume by Channel</div>
+      </div>
+      <canvas id="channelChart" height="200"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title"><span class="n">07</span>Customer Cohort Mix</div>
+      </div>
+      <canvas id="cohortChart" height="200"></canvas>
+    </div>
+  </div>
+
+  <footer>
+    <span>All figures shown are hypothetical sample data generated for portfolio demonstration purposes and do not represent a real organization.</span>
+    <span>Meridian Retail Group · Internal — Executive Distribution Only</span>
+  </footer>
+</div>
+
+<script>
+/* ============ CHART.JS GLOBAL THEME ============ */
+Chart.defaults.color = '#8993A8';
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.borderColor = '#1A2233';
+
+const GOLD = '#C9A24B', TEAL='#3FBF9F', ROSE='#E2637A', MUTED='#5D6785';
+
+/* ============ HYPOTHETICAL DATA (deterministic, for demo only) ============ */
+const months = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun',
+                'Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
+const revenueSeries = [31.2,32.8,30.5,34.1,38.9,44.2,29.8,31.0,33.6,35.9,37.4,39.8,
+                        33.5,35.2,33.0,36.8,42.1,47.6,32.4,33.9,36.2,38.5,40.1,42.9];
+const profitSeries  = revenueSeries.map(v => +(v*0.41 - (Math.random()*1.2)).toFixed(1));
+
+const regionData = [
+  {name:'North America', pct:42, val:'$202.7M'},
+  {name:'Europe',        pct:29, val:'$140.0M'},
+  {name:'APAC',          pct:19, val:'$91.7M'},
+  {name:'LATAM',         pct:10, val:'$48.3M'},
+];
+
+const categoryData = [
+  {name:'Apparel', rev:118.4, growth:4.2, margin:38.1, up:true},
+  {name:'Electronics', rev:96.2, growth:7.8, margin:29.4, up:true},
+  {name:'Home & Living', rev:74.9, growth:-2.1, margin:35.6, up:false},
+  {name:'Beauty & Personal Care', rev:61.3, growth:9.4, margin:47.2, up:true},
+  {name:'Grocery', rev:88.7, growth:1.3, margin:22.8, up:true},
+  {name:'Sporting Goods', rev:43.1, growth:-3.6, margin:31.0, up:false},
+];
+
+const kpis = [
+  {label:'Total Revenue', value:'$482.6M', delta:'+8.4% YoY', pos:true, spark:[30,32,29,34,38,41,36,39,42,40,44,47]},
+  {label:'Gross Profit', value:'$198.7M', delta:'+6.1% YoY', pos:true, spark:[12,13,12,14,15,16,15,16,17,16,18,19]},
+  {label:'Total Orders', value:'3.42M', delta:'+11.2% YoY', pos:true, spark:[240,255,248,270,290,305,298,310,320,315,330,342]},
+  {label:'Avg Order Value', value:'$141.10', delta:'-1.8% YoY', pos:false, spark:[148,146,147,144,143,142,144,141,140,142,141,141]},
+  {label:'Customer Retention', value:'68.4%', delta:'+3.1 pts YoY', pos:true, spark:[61,62,63,64,64,65,66,66,67,67,68,68]},
+  {label:'Conversion Rate', value:'3.12%', delta:'-0.3 pts MoM', pos:false, spark:[3.4,3.3,3.4,3.3,3.2,3.3,3.2,3.1,3.2,3.1,3.1,3.1]},
+];
+
+/* ============ RENDER KPI CARDS ============ */
+const kpiRow = document.getElementById('kpiRow');
+kpis.forEach(k => {
+  const card = document.createElement('div');
+  card.className = 'kpi-card';
+  card.innerHTML = `
+    <div class="kpi-label">${k.label}</div>
+    <div class="kpi-value">${k.value}</div>
+    <div class="kpi-delta ${k.pos?'pos':'neg'}">${k.pos?'▲':'▼'} ${k.delta}</div>
+    <canvas class="kpi-spark"></canvas>
+  `;
+  kpiRow.appendChild(card);
+  const ctx = card.querySelector('canvas').getContext('2d');
+  new Chart(ctx, {
+    type:'line',
+    data:{ labels:k.spark.map((_,i)=>i), datasets:[{ data:k.spark, borderColor:k.pos?TEAL:ROSE, borderWidth:1.6, pointRadius:0, tension:0.35, fill:false }]},
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{enabled:false}},
+      scales:{ x:{display:false}, y:{display:false} } }
+  });
+});
+
+/* ============ TREND CHART ============ */
+new Chart(document.getElementById('trendChart'), {
+  type:'line',
+  data:{
+    labels: months,
+    datasets:[
+      { label:'Revenue', data:revenueSeries, borderColor:GOLD, backgroundColor:'rgba(201,162,75,0.08)', borderWidth:2, pointRadius:0, tension:0.3, fill:true },
+      { label:'Profit', data:profitSeries, borderColor:TEAL, borderWidth:2, pointRadius:0, tension:0.3, fill:false, borderDash:[4,3] },
+    ]
+  },
+  options:{
+    responsive:true,
+    plugins:{ legend:{ position:'top', align:'end', labels:{ boxWidth:10, boxHeight:2, usePointStyle:false, color:'#8993A8', font:{size:11.5} } } },
+    scales:{
+      x:{ grid:{ color:'#1A2233' }, ticks:{ maxRotation:0, autoSkip:true, maxTicksLimit:12 } },
+      y:{ grid:{ color:'#1A2233' }, ticks:{ callback:v=>'$'+v+'M' } }
+    }
+  }
+});
+
+/* ============ REGION LIST ============ */
+const regionList = document.getElementById('regionList');
+regionData.forEach(r=>{
+  const row = document.createElement('div');
+  row.className='region-row';
+  row.innerHTML = `
+    <div class="region-name">${r.name}</div>
+    <div class="region-bar-track"><div class="region-bar-fill" style="width:${r.pct}%"></div></div>
+    <div class="region-val">${r.val}</div>
+  `;
+  regionList.appendChild(row);
+});
+
+/* ============ GAUGE ============ */
+new Chart(document.getElementById('gaugeChart'), {
+  type:'doughnut',
+  data:{ datasets:[{ data:[87.4, 12.6], backgroundColor:[GOLD,'#1A2233'], borderWidth:0 }]},
+  options:{
+    circumference:180, rotation:270, cutout:'75%',
+    plugins:{ legend:{display:false}, tooltip:{enabled:false} }
+  }
+});
+
+/* ============ CATEGORY TABLE ============ */
+const catBody = document.getElementById('categoryTable');
+categoryData.sort((a,b)=>b.rev-a.rev).forEach(c=>{
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td class="cat-name">${c.name}</td>
+    <td>${c.rev.toFixed(1)}</td>
+    <td class="${c.up?'up':'down'}">${c.up?'+':''}${c.growth.toFixed(1)}%</td>
+    <td>${c.margin.toFixed(1)}%</td>
+  `;
+  catBody.appendChild(tr);
+});
+
+/* ============ CHANNEL CHART ============ */
+new Chart(document.getElementById('channelChart'), {
+  type:'bar',
+  data:{
+    labels:['E-Commerce','Flagship Stores','Marketplace','Mobile App'],
+    datasets:[{ data:[1.42,0.98,0.61,0.41], backgroundColor:[GOLD,'#4A5568',TEAL,'#4A5568'], borderRadius:4, maxBarThickness:34 }]
+  },
+  options:{
+    indexAxis:'y',
+    plugins:{ legend:{display:false} },
+    scales:{ x:{ grid:{color:'#1A2233'}, ticks:{ callback:v=>v+'M' } }, y:{ grid:{display:false} } }
+  }
+});
+
+/* ============ COHORT CHART ============ */
+new Chart(document.getElementById('cohortChart'), {
+  type:'doughnut',
+  data:{
+    labels:['New Customers','Returning (1-3 orders)','Loyal (4+ orders)'],
+    datasets:[{ data:[38,34,28], backgroundColor:[MUTED, TEAL, GOLD], borderColor:'#121927', borderWidth:3 }]
+  },
+  options:{
+    plugins:{ legend:{ position:'bottom', labels:{ boxWidth:9, boxHeight:9, padding:14, font:{size:11} } } }
+  }
+});
+
+/* ============ FILTER INTERACTIVITY (front-end only, demo behavior) ============ */
+document.querySelectorAll('#periodFilters .chip').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#periodFilters .chip').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+document.querySelectorAll('#regionFilters .chip').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#regionFilters .chip').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
