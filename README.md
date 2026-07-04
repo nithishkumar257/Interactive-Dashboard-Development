@@ -2,7 +2,7 @@
 
 Executive Interactive Dashboard Development project completed for the VirtualWork.Space Data Analytics Internship.
 
-This repository presents an executive-facing business intelligence dashboard deliverable that combines:
+This repository presents an executive-facing business intelligence deliverable that combines:
 
 - an interactive HTML dashboard
 - an Excel-based data model and analysis workbook
@@ -10,36 +10,40 @@ This repository presents an executive-facing business intelligence dashboard del
 
 ## Project Overview
 
-The project develops an Executive Performance Dashboard for a hypothetical multinational retail organization (Meridian Retail Group). It is designed for leadership-level performance monitoring across regions, categories, and channels, with emphasis on clarity, consistency, and decision support.
+This project delivers an Executive Performance Dashboard for a hypothetical multinational retail organization (Meridian Retail Group). The dashboard is designed for leadership-level performance monitoring across regions, categories, and channels, with emphasis on clarity, consistency, and decision support.
 
-The work was completed as an internship deliverable under the VirtualWork.Space Data Analytics Internship track.
+The work was completed as an internship deliverable under the VirtualWork.Space Data Analytics Internship.
 
 ## Business Problem
 
-Before the dashboard initiative, executive reporting was fragmented across disconnected spreadsheets and static reports. This created delays in consolidated visibility, inconsistent metric definitions across regions, and slower strategic response cycles.
+Before this initiative, executive reporting depended on disconnected spreadsheets and static monthly reports. That reporting model reduced speed of decision-making by:
+
+- delaying consolidated visibility
+- creating inconsistent metric definitions across regions
+- making cross-regional comparison difficult
 
 ## Objectives
 
-Based on the accompanying report, the project objectives include:
+Based on the project report, the key objectives were to:
 
-- consolidating core executive KPIs into a single view
-- reducing reporting latency for leadership visibility
-- standardizing key metric definitions across regions
-- enabling cross-region, category, and channel comparison
-- tracking annual target achievement continuously
-- surfacing risk indicators for early intervention
+- consolidate core executive KPIs into a single governed view
+- reduce reporting latency for leadership visibility
+- standardize key metric definitions across regions
+- enable cross-region, category, and channel comparison
+- track annual target achievement continuously
+- surface risk indicators for earlier intervention
 
 ## Methodology
 
-The delivery approach documented in the report follows a business intelligence workflow:
+The documented delivery approach follows an end-to-end BI workflow:
 
-- business requirement gathering focused on executive decision needs
-- stakeholder analysis (CEO, CFO, COO, CMO, BI Director)
-- KPI selection by decision relevance and comparability
+- business requirement gathering focused on executive decision scenarios
+- stakeholder analysis across leadership functions (CEO, CFO, COO, CMO, BI)
+- KPI selection by decision relevance and cross-region comparability
 - wireframe and layout planning for executive scan behavior
-- visualization planning by comparison type (trend, part-to-whole, ranking, target)
-- interaction design centered on practical filters (period, region)
-- dashboard testing for readability, filter behavior, accessibility, and responsive use
+- visualization mapping by analytical purpose (trend, part-to-whole, ranking, target)
+- interaction design centered on practical filters (period and region)
+- dashboard testing for readability, filter behavior, accessibility, and responsiveness
 
 ## Dashboard Features
 
@@ -47,13 +51,13 @@ The interactive dashboard includes:
 
 - KPI cards with trend sparklines
 - revenue and profit trend visualization
-- regional contribution breakdown
+- regional revenue contribution view
 - annual target achievement gauge
 - executive alerts panel
 - category performance table
 - order volume by channel chart
 - customer cohort mix chart
-- period and region filters
+- period and region filter controls
 
 Note: The dashboard explicitly states that figures are hypothetical sample data for portfolio demonstration.
 
@@ -62,43 +66,43 @@ Note: The dashboard explicitly states that figures are hypothetical sample data 
 - HTML5
 - CSS3
 - JavaScript (vanilla)
-- Chart.js (via CDN)
+- Chart.js (loaded via CDN)
 - Microsoft Excel (.xlsx) for data model and analysis
 - Microsoft Word (.docx) for executive documentation
 
 ## Repository Structure
 
-- `executive_dashboard.html` - Interactive executive dashboard (web interface)
-- `Meridian_Executive_Data_Model.xlsx` - Data model, KPI summary, trend/regional/category/channel analysis, and design reference
-- `Meridian_Executive_Dashboard_Report.docx` - Full business intelligence consulting report and project documentation
+- executive_dashboard.html: Interactive executive dashboard interface
+- Meridian_Executive_Data_Model.xlsx: Data model, KPI summary, trend/regional/category/channel analysis, design reference
+- Meridian_Executive_Dashboard_Report.docx: Full business intelligence consulting report and project documentation
 
 ## How to Open the Dashboard
 
-1. Open `executive_dashboard.html` in any modern web browser.
-2. Ensure internet access is available if the Chart.js CDN and Google Fonts are loaded from the web.
-3. Use the on-screen Period and Region filter chips to interact with the dashboard view.
+1. Open executive_dashboard.html in a modern web browser.
+2. Keep internet access enabled for external font and Chart.js CDN loading.
+3. Use the on-screen Period and Region filters to interact with the dashboard.
 
 ## Business Value
 
-The solution is built to support executive decision-making by:
+The solution is designed to improve executive decision quality by:
 
-- improving speed of visibility into enterprise performance
-- creating a shared metric framework across markets
-- highlighting early risk indicators for proactive intervention
+- speeding up access to enterprise performance signals
+- creating a shared framework for KPI interpretation across markets
+- highlighting emerging operational risk indicators earlier
 - supporting allocation discussions across regions, categories, and channels
 
 ## Skills Demonstrated
 
 - business intelligence reporting and executive dashboard design
-- KPI framework development and metric governance
+- KPI framework design and metric governance
 - data storytelling for leadership audiences
-- dashboard UX planning and responsive interface implementation
+- dashboard UX planning and responsive implementation
 - Excel-based analytical modeling
-- technical and business report documentation
+- technical and business-focused documentation
 
 ## Conclusion
 
-This repository documents an end-to-end internship project focused on executive performance reporting. It demonstrates how business requirements, KPI design, visual analytics, and technical implementation can be combined into a single portfolio-ready BI deliverable.
+This repository documents an end-to-end internship project focused on executive performance reporting. It demonstrates how business requirements, KPI design, visual analytics, and implementation can be combined into a portfolio-ready BI deliverable.
 
 ## Author
 
@@ -108,6 +112,6 @@ Nithish Kumar
 
 ## Repository Metadata
 
-- Name: `interactive-dashboard-development`
+- Name: interactive-dashboard-development
 - Description: Executive Interactive Dashboard Development project completed for the VirtualWork.Space Data Analytics Internship. The project demonstrates business intelligence reporting, KPI visualization, dashboard design, and executive decision support using Microsoft Excel and an interactive HTML dashboard.
-- Suggested topics: `data-analysis`, `business-intelligence`, `interactive-dashboard`, `dashboard`, `excel`, `analytics`, `data-visualization`, `executive-reporting`, `internship`
+- Topics: data-analysis, business-intelligence, interactive-dashboard, dashboard, excel, analytics, data-visualization, executive-reporting, internship
